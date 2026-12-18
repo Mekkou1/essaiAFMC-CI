@@ -1,15 +1,34 @@
 export default {
+  target: 'static',
+
+  // Variables publiques (sécurisées côté Supabase par RLS)
+  publicRuntimeConfig: {
+    supabaseUrl: process.env.SUPABASE_URL || '',
+    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
+    supabaseMediaBucket: process.env.SUPABASE_MEDIA_BUCKET || 'media'
+  },
+
   // Global page headers: https://go.nuxtjs.dev/config-head
   head: {
-    title: 'afmc-ci',
+    title: 'AFEMC-CI - Association des Femmes Chercheures de Côte d\'Ivoire',
     htmlAttrs: {
-      lang: 'en'
+      lang: 'fr'
     },
     meta: [
       { charset: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { hid: 'description', name: 'description', content: '' },
-      { name: 'format-detection', content: 'telephone=no' }
+      {
+        hid: 'description',
+        name: 'description',
+        content: 'Site officiel de l\'Association des Femmes Chercheures et Enseignantes Chercheures de Côte d\'Ivoire (AFEMC-CI). Recherche scientifique, enseignement supérieur, promotion professionnelle et projets en faveur des femmes.'
+      },
+      { name: 'format-detection', content: 'telephone=no' },
+      { hid: 'og:type', property: 'og:type', content: 'website' },
+      { hid: 'og:locale', property: 'og:locale', content: 'fr_CI' },
+      { hid: 'og:site_name', property: 'og:site_name', content: 'AFEMC-CI' },
+      { hid: 'og:image', property: 'og:image', content: 'https://www.afemc-ci.com/images/logo-AFEM-CI2.png' },
+      { hid: 'twitter:card', name: 'twitter:card', content: 'summary_large_image' },
+      { hid: 'twitter:image', name: 'twitter:image', content: 'https://www.afemc-ci.com/images/logo-AFEM-CI2.png' }
     ],
     link: [
       {
@@ -42,7 +61,8 @@ export default {
 
   // Plugins to run before rendering page: https://go.nuxtjs.dev/config-plugins
   plugins: [
-    '~/plugins/directives.js' // Enregistre le plugin pour les directives
+    '~/plugins/directives.js',
+    '~/plugins/supabase.js'
   ],
 
   // Auto import components: https://go.nuxtjs.dev/config-components
@@ -50,43 +70,28 @@ export default {
 
   // Modules for dev and build (recommended): https://go.nuxtjs.dev/config-modules
   buildModules: [
-    // https://go.nuxtjs.dev/eslint
     '@nuxtjs/eslint-module'
   ],
 
   // Modules: https://go.nuxtjs.dev/config-modules
   modules: [
-    // https://go.nuxtjs.dev/axios
     '@nuxtjs/axios',
-    // https://go.nuxtjs.dev/content
-    '@nuxt/content',
-    '@nuxtjs/auth-next'
+    '@nuxt/content'
   ],
 
-  auth: {
-    strategies: {
-      local: {
-        endpoints: {
-          login: { url: '/api/auth/login', method: 'post' },
-          logout: { url: '/api/auth/logout', method: 'post' },
-          user: { url: '/api/auth/user', method: 'get' }
-        }
-      }
-    }
-  },
-
-  // Axios module configuration: https://go.nuxtjs.dev/config-axios
+  // Axios module configuration
   axios: {
-    // Workaround to avoid enforcing hard-coded localhost:3000: https://github.com/nuxt-community/axios-module/issues/308
     baseURL: '/'
   },
 
-  // Content module configuration: https://go.nuxtjs.dev/config-content
-  content: {
-    // Options de configuration pour Nuxt Content
+  // Content module configuration
+  content: {},
+
+  // Génération statique compatible Netlify (fallback SPA pour /admin/*)
+  generate: {
+    fallback: 'index.html'
   },
 
-  // Build Configuration: https://go.nuxtjs.dev/config-build
-  build: {
-  }
+  // Build Configuration
+  build: {}
 }

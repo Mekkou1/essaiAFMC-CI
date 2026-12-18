@@ -37,6 +37,16 @@ export default {
       imageUrl: presentationData.imageUrl,
       imageAlt: presentationData.imageAlt
     }
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    const remote = await this.$supabase.getSection('presentation')
+    if (remote) {
+      this.heading = remote.heading || this.heading
+      this.content = remote.content || this.content
+      this.imageUrl = remote.imageUrl || this.imageUrl
+      this.imageAlt = remote.imageAlt || this.imageAlt
+    }
   }
 }
 </script>

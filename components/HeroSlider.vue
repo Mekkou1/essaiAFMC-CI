@@ -43,16 +43,38 @@ import herosliderData from '~/assets/data/herosliderData'
 export default {
   data () {
     return {
-      herosliderData, // Importing carousel data
+      herosliderData: {
+        title: herosliderData.title,
+        slides: herosliderData.slides.slice()
+      },
       searchQuery: '' // The search input
     }
   },
-  mounted () {
-    // Initialize the carousel using Bootstrap's JavaScript API
-    const carousel = document.querySelector('#carouselExample')
-    // eslint-disable-next-line no-new, no-undef
-    new bootstrap.Carousel(carousel, {
-      interval: 3000 // Change image every 3 seconds
+  async mounted () {
+    if (this.$supabase && this.$supabase.isConfigured) {
+      try {
+        const [hero, rows] = await Promise.all([
+          this.$supabase.getSection('hero'),
+          this.$supabase.select('hero_slides', 'select=*&order=sort_order.asc,created_at.asc')
+        ])
+        if (hero && hero.title) {
+          this.herosliderData.title = hero.title
+        }
+        if (rows && rows.length > 0) {
+          this.herosliderData.slides = rows.map(r => ({ image: r.image_url, alt: r.alt }))
+        }
+      } catch (e) {
+        // fallback local
+      }
+    }
+    this.$nextTick(() => {
+      const carousel = document.querySelector('#carouselExample')
+      if (carousel && typeof window.bootstrap !== 'undefined') {
+        // eslint-disable-next-line no-new, no-undef
+        new bootstrap.Carousel(carousel, {
+          interval: 3000 // Change image every 3 seconds
+        })
+      }
     })
   },
   methods: {

@@ -33,6 +33,21 @@
   </div>
 </template>
 
+<script>
+import { buildSeoHead } from '~/utils/seo'
+
+export default {
+  name: 'VideothequePage',
+  head () {
+    return buildSeoHead({
+      title: 'Vidéothèque',
+      description: 'Retrouvez les vidéos, conférences, cérémonies et documents officiels de l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEMC-CI).',
+      path: '/videotheque'
+    })
+  }
+}
+</script>
+
 <style scoped>
 /* Ajouter une règle pour éviter les barres de navigation latérales */
 html, body {

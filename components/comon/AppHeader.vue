@@ -1,51 +1,65 @@
 <template>
   <div class="sticky-top">
-    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow">
+    <nav class="navbar navbar-expand-lg navbar-dark shadow" style="background-color: #02063F;">
       <div class="container">
+        <NuxtLink to="/admin/dashboard" class="navbar-brand d-flex align-items-center gap-2">
+          <img src="/images/logo-AFEM-CI2.png" alt="AFEMC-CI" style="height: 36px; width: auto;">
+          <span class="fw-bold">Admin AFEMC-CI</span>
+        </NuxtLink>
         <button
           class="navbar-toggler"
           type="button"
-          aria-controls="navbarSupportedContent"
+          aria-controls="adminNavbar"
           aria-label="Toggle navigation"
           @click="toggleMenu"
         >
           <span class="navbar-toggler-icon" />
         </button>
-        <div id="navbarSupportedContent" class="collapse navbar-collapse" :class="{ show: isMenuOpen }">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-            <!-- Vos autres éléments de menu -->
+        <div id="adminNavbar" class="collapse navbar-collapse" :class="{ show: isMenuOpen }">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
             <li class="nav-item">
-              <NuxtLink to="/admin/dashbord" class="nav-link fs-5 blink-animation" exact-active-class="active" @click.native="scrollToTop">
+              <NuxtLink to="/admin/dashboard" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
                 Accueil
               </NuxtLink>
             </li>
-            <li class="nav-item dropdown">
-              <a
-                id="navbarDropdown"
-                class="nav-link dropdown-toggle fs-5 blink-animation no-arrow"
-                href="#"
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                Afemc-ci
+            <li class="nav-item">
+              <NuxtLink to="/admin/about" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+                Présentation
+              </NuxtLink>
+            </li>
+            <li class="nav-item">
+              <NuxtLink to="/admin/organigramme" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+                Organigramme
+              </NuxtLink>
+            </li>
+            <li class="nav-item">
+              <NuxtLink to="/admin/structure" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+                Structure
+              </NuxtLink>
+            </li>
+            <li class="nav-item">
+              <NuxtLink to="/admin/phototheque" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+                Photothèque
+              </NuxtLink>
+            </li>
+            <li class="nav-item">
+              <NuxtLink to="/admin/videotheque" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+                Vidéothèque
+              </NuxtLink>
+            </li>
+            <li class="nav-item">
+              <NuxtLink to="/admin/contact" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+                Contact
+              </NuxtLink>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a href="/" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm">
+                Voir le site
               </a>
-              <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                <li>
-                  <NuxtLink to="/admin/about" class="dropdown-item fs-5 blink-animation" exact-active-class="active" @click.native="scrollToTop">
-                    Présentation
-                  </NuxtLink>
-                </li>
-                <li>
-                  <NuxtLink to="/admin/organigramme" class="dropdown-item fs-5 blink-animation" exact-active-class="active" @click.native="scrollToTop">
-                    Organigramme
-                  </NuxtLink>
-                </li>
-              </ul>
-            <!-- Autres éléments de menu -->
-            </li><li class="nav-item">
-              <button class="nav-link fs-5 blink-animation logout-button" @click="logout">
-                Déconnexion
+            </li>
+            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+              <button class="btn btn-sm logout-button" :disabled="loggingOut" @click="logout">
+                {{ loggingOut ? 'Sortie...' : 'Déconnexion' }}
               </button>
             </li>
           </ul>
@@ -57,10 +71,11 @@
 
 <script>
 export default {
-  name: 'AppHeader',
+  name: 'AdminAppHeader',
   data () {
     return {
-      isMenuOpen: false
+      isMenuOpen: false,
+      loggingOut: false
     }
   },
   methods: {
@@ -70,30 +85,40 @@ export default {
     closeMenu () {
       this.isMenuOpen = false
     },
-    scrollToTop () {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      this.closeMenu()
-    },
-    logout () {
-      // Logique de déconnexion
-      localStorage.removeItem('authToken') // Suppression du token
-      this.$router.push('/admin/login') // Redirection vers la page de login
+    async logout () {
+      this.loggingOut = true
+      try {
+        if (process.client) {
+          window.sessionStorage.removeItem('afemci_local_preview')
+        }
+        await this.$supabase.signOut()
+      } finally {
+        this.loggingOut = false
+        this.$router.push('/admin/login')
+      }
     }
   }
 }
 </script>
 
-  <style scoped>
-    /* Vos autres styles */
-    .logout-button {
-      background-color: transparent;
-      border: none;
-      color: #FB0683;
-      cursor: pointer;
-    }
-
-    .logout-button:hover {
-      color: #FB0683;
-      text-decoration: underline;
-    }
-  </style>
+<style scoped>
+.nav-link {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-weight: 500;
+}
+.nav-link:hover,
+.active-link {
+  color: #FB0683 !important;
+  font-weight: 700;
+}
+.logout-button {
+  background-color: #FB0683;
+  color: #ffffff;
+  border: none;
+  font-weight: 600;
+}
+.logout-button:hover {
+  background-color: #d90570;
+  color: #ffffff;
+}
+</style>

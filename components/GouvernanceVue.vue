@@ -46,6 +46,21 @@ export default {
         { name: 'Dr OUATTARA ANNETTE ', position: 'Trésorière générale adjointe', photo: '/images/ANNETTE.jpg' }
       ]
     }
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    try {
+      const rows = await this.$supabase.select('executive_members', 'category=eq.bureau&select=*&order=sort_order.asc,created_at.asc')
+      if (rows && rows.length > 0) {
+        this.executiveMembers = rows.map(r => ({
+          name: r.name,
+          position: r.position,
+          photo: r.photo_url
+        }))
+      }
+    } catch (e) {
+      // fallback local
+    }
   }
 }
 </script>

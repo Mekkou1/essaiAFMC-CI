@@ -8,19 +8,19 @@
             <div class="mission-details d-flex align-items-start">
               <div class="mission-text">
                 <p class="mission-description">
-                  L’AFEMC-CI a pour missions de :
+                  {{ title }}
                 </p>
                 <ul class="mission-list">
-                  <li>Promouvoir la femme chercheure dans son cadre institutionnel.</li>
-                  <li>Appuyer les initiatives des femmes chercheures auprès des organisations gouvernementales et non-gouvernementales dans la recherche pour le développement.</li>
-                  <li>Positionner l’Association comme une institution de référence en Côte d’Ivoire.</li>
+                  <li v-for="(item, idx) in missions" :key="idx">
+                    {{ item }}
+                  </li>
                 </ul>
                 <p class="mission-description mt-4">
-                  Pour assurer ces missions, l’AFEMC-CI devra capter un maximum de ressources humaines et financières.
+                  {{ additionalInfo }}
                 </p>
               </div>
               <div class="mission-image">
-                <img src="/images/missions.png" alt="Mission Image" class="img-fluid rounded-circle">
+                <img :src="imageUrl" :alt="imageAlt" class="img-fluid rounded-circle">
               </div>
             </div>
           </div>
@@ -31,10 +31,29 @@
 </template>
 
 <script>
+import { missionData } from '~/assets/data/missionsData.js'
+
 export default {
   data () {
     return {
-      // Data if needed
+      title: missionData.title,
+      missions: missionData.missions.slice(),
+      additionalInfo: missionData.additionalInfo,
+      imageUrl: '/images/missions.png',
+      imageAlt: missionData.imageAlt
+    }
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    const remote = await this.$supabase.getSection('missions')
+    if (remote) {
+      this.title = remote.title || this.title
+      if (Array.isArray(remote.missions) && remote.missions.length > 0) {
+        this.missions = remote.missions
+      }
+      this.additionalInfo = remote.additionalInfo || this.additionalInfo
+      this.imageUrl = remote.imageUrl || this.imageUrl
+      this.imageAlt = remote.imageAlt || this.imageAlt
     }
   }
 }
@@ -105,4 +124,4 @@ export default {
     display: none;
   }
 }
-</style> externaliser les données de ce composant dans un fichier data.js
+</style>

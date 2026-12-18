@@ -45,8 +45,8 @@ import { objectivesData } from '~/assets/data/objectivesData.js'
 export default {
   data () {
     return {
-      objectivesGroups: objectivesData.objectivesGroups,
-      backgroundImages: objectivesData.backgroundImages,
+      objectivesGroups: objectivesData.objectivesGroups.map(g => Object.assign({}, g)),
+      backgroundImages: objectivesData.backgroundImages.slice(),
       backgroundColors: [
         'rgba(0, 0, 255, 0.5)', // Couleur transparente pour la première carte
         'rgba(0, 0, 255, 0.5)', // Couleur transparente pour la deuxième carte
@@ -54,19 +54,39 @@ export default {
       ]
     }
   },
-  mounted () {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('pinned')
+  async mounted () {
+    if (this.$supabase && this.$supabase.isConfigured) {
+      try {
+        const rows = await this.$supabase.select('objectives', 'select=*&order=sort_order.asc,created_at.asc')
+        if (rows && rows.length > 0) {
+          this.objectivesGroups = rows.map(r => ({
+            title: r.title,
+            objectives: Array.isArray(r.items) ? r.items : [],
+            expanded: false
+          }))
+          this.backgroundImages = rows.map(r => r.image_url)
+          this.backgroundColors = rows.map(() => 'rgba(0, 0, 255, 0.5)')
+        }
+      } catch (e) {
+        // fallback local
+      }
+    }
+    this.$nextTick(() => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('pinned')
+          }
+        })
+      })
+
+      this.objectivesGroups.forEach((_, index) => {
+        const refs = this.$refs[`card_${index}`]
+        if (refs && refs[0]) {
+          observer.observe(refs[0])
+          refs[0].style.transitionDelay = `${index * 0.3}s`
         }
       })
-    })
-
-    this.objectivesGroups.forEach((_, index) => {
-      const card = this.$refs[`card_${index}`][0]
-      observer.observe(card)
-      card.style.transitionDelay = `${index * 0.3}s`
     })
   },
   methods: {

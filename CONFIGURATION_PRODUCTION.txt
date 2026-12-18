@@ -1,0 +1,139 @@
+================================================================================
+CONFIGURATION DE PRODUCTION — AFEMC-CI (100 % GRATUIT)
+Site officiel : https://www.afemc-ci.com
+Administration : https://www.afemc-ci.com/admin/login
+Architecture : Frontend sur Netlify + Backend sur Supabase
+================================================================================
+
+--------------------------------------------------------------------------------
+1. VARIABLES D'ENVIRONNEMENT POUR NETLIFY
+(Netlify -> Site settings -> Environment variables -> Add a variable)
+--------------------------------------------------------------------------------
+SUPABASE_URL=https://VOTRE-PROJET.supabase.co
+SUPABASE_ANON_KEY=VOTRE_CLE_ANON_PUBLIC
+SUPABASE_MEDIA_BUCKET=media
+NODE_VERSION=18
+NODE_OPTIONS=--openssl-legacy-provider
+
+IMPORTANT :
+- Ne mettez JAMAIS la cle "service_role" dans Netlify ou dans le code frontend.
+- Utilisez uniquement la cle publique "anon public".
+
+--------------------------------------------------------------------------------
+2. PARAMETRES DE BUILD NETLIFY
+(Deja configures automatiquement par le fichier netlify.toml du projet)
+--------------------------------------------------------------------------------
+Build command     : npm run generate
+Publish directory : dist
+Redirection       : /admin -> /admin/dashboard (301)
+Fallback SPA      : /* -> /index.html (200)
+SEO Admin         : X-Robots-Tag: noindex, nofollow sur /admin/*
+
+Apres ajout des variables d'environnement :
+Netlify -> Deploys -> Trigger deploy -> Clear cache and deploy site
+
+--------------------------------------------------------------------------------
+3. CONFIGURATION SUPABASE (BACKEND 100 % GRATUIT)
+--------------------------------------------------------------------------------
+Etape 3.1 — Creer le projet
+- Site : https://supabase.com
+- Cliquer sur "New project"
+- Region conseillee : Europe (Paris ou Francfort)
+- Choisir un mot de passe de base de donnees fort (a conserver)
+
+Etape 3.2 — Creer les tables, la securite RLS et importer les donnees
+- Aller dans : SQL Editor -> New query
+- Copier-coller tout le contenu du fichier : supabase/schema.sql
+- Cliquer sur : Run
+
+Ce script cree automatiquement :
+- 8 tables (site_sections, hero_slides, objectives, executive_members,
+  photo_albums, photos, videos, contact_messages)
+- Les regles de securite RLS (lecture publique, ecriture admin uniquement)
+- Le bucket Storage public "media" pour les images uploadees
+- Toutes les donnees initiales du site actuel
+
+Etape 3.3 — Desactiver l'inscription publique (securite)
+- Aller dans : Authentication -> Providers -> Email
+- Desactiver "Allow new users to sign up"
+- Sauvegarder
+
+Etape 3.4 — Creer le compte administrateur
+- Aller dans : Authentication -> Users -> Add user -> Create new user
+- Renseigner l'email admin et un mot de passe fort
+- Cocher "Auto Confirm User"
+- Cliquer sur "Create user"
+
+Etape 3.5 — Configurer les URLs autorisees
+- Aller dans : Authentication -> URL Configuration
+- Site URL      : https://www.afemc-ci.com
+- Redirect URLs : https://www.afemc-ci.com/**
+
+Etape 3.6 — Recuperer les 2 cles pour Netlify
+- Aller dans : Project Settings -> API
+- Copier "Project URL"  -> coller dans SUPABASE_URL
+- Copier "anon public"  -> coller dans SUPABASE_ANON_KEY
+
+--------------------------------------------------------------------------------
+4. CONFIGURATION DU DOMAINE www.afemc-ci.com (NETLIFY + DNS)
+--------------------------------------------------------------------------------
+Dans Netlify :
+- Domain management -> Add custom domain -> www.afemc-ci.com
+- Definir www.afemc-ci.com comme domaine principal
+- Rediriger afemc-ci.com (sans www) vers www.afemc-ci.com
+- Verifier que le certificat HTTPS (SSL) est actif
+
+Chez votre fournisseur de nom de domaine (DNS) :
+- Ajouter/verifier les enregistrements affiches par Netlify :
+  * Type CNAME | Nom : www | Valeur : <votre-site>.netlify.app
+  * Type A     | Nom : @   | Valeur : IP fournie par Netlify (ex. 75.2.60.5)
+
+Anciens domaines bannis (supprimes du projet) :
+- .org (ne plus utiliser)
+- .ci  (ne plus utiliser)
+
+--------------------------------------------------------------------------------
+5. CONFIGURATION LOCALE (OPTIONNEL — POUR TESTER SUR VOTRE PC)
+--------------------------------------------------------------------------------
+1) Copier le fichier .env.example vers .env
+2) Renseigner SUPABASE_URL et SUPABASE_ANON_KEY dans .env
+   (le fichier .env est ignore par Git, ne jamais le publier)
+3) Commandes utiles :
+   npm run dev        -> Lancer le site en local
+   npm run lint       -> Verifier le code (0 erreur)
+   npm run generate   -> Generer la version production (dossier dist/)
+
+Note Windows / Node >= 17 :
+Si besoin en PowerShell : $env:NODE_OPTIONS="--openssl-legacy-provider"
+
+--------------------------------------------------------------------------------
+6. FICHIERS SEO AJOUTES / CORRIGES
+--------------------------------------------------------------------------------
+- Domain canonique global : https://www.afemc-ci.com
+- Image OG / Twitter      : https://www.afemc-ci.com/images/logo-AFEM-CI2.png
+- static/robots.txt       : bloque /admin/ et pointe vers le sitemap
+- static/sitemap.xml      : liste toutes les pages publiques www.afemc-ci.com
+- utils/seo.js            : balises meta/OG/Twitter/canonical sur chaque page
+
+--------------------------------------------------------------------------------
+7. CHECKLIST DE VERIFICATION APRES MISE EN LIGNE
+--------------------------------------------------------------------------------
+[ ] https://www.afemc-ci.com s'affiche en HTTPS sans erreur
+[ ] https://www.afemc-ci.com/admin/dashboard sans connexion -> redirige vers /admin/login
+[ ] Connexion sur /admin/login avec le compte admin cree dans Supabase
+[ ] Modifier un texte et une image dans l'admin -> visible immediatement sur le site
+[ ] Tester le formulaire /contact -> le message apparait dans /admin/contact
+[ ] Tester le bouton Deconnexion -> retour vers /admin/login
+[ ] Verifier https://www.afemc-ci.com/robots.txt et /sitemap.xml
+[ ] (Optionnel) Envoyer le sitemap dans Google Search Console
+
+--------------------------------------------------------------------------------
+8. REMARQUES IMPORTANTES
+--------------------------------------------------------------------------------
+- Offre gratuite Supabase : un projet inactif pendant 7 jours se met en pause.
+  Il suffit d'un clic dans le tableau de bord Supabase pour le reactiver.
+- Les anciens fichiers server/server.js, server/api/* et vercel.json ne sont
+  plus necessaires avec Netlify + Supabase (vous pouvez les supprimer).
+- Verifier que les fichiers dans static/documents/ doivent bien rester publics,
+  car tout fichier dans static/ est accessible directement par URL.
+================================================================================

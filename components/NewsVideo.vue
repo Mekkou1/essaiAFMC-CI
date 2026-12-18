@@ -44,6 +44,15 @@ export default {
       videoUrl: newsData.videoUrl,
       marqueeText: newsData.marqueeText
     }
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    const remote = await this.$supabase.getSection('news_video')
+    if (remote) {
+      this.featuredTitle = remote.featuredTitle || this.featuredTitle
+      this.videoUrl = remote.videoUrl || this.videoUrl
+      this.marqueeText = remote.marqueeText || this.marqueeText
+    }
   }
 }
 </script>

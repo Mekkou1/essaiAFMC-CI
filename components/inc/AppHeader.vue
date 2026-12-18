@@ -2,19 +2,19 @@
   <div class="sticky-top">
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow">
       <div class="container">
-        <a class="navbar-brand" href="/">
-          <img src="images/logo-AFEM-CI2.png" class="logo-img blink-animation" alt="Logo">
-        </a>
+        <NuxtLink class="navbar-brand" to="/">
+          <img src="/images/logo-AFEM-CI2.png" class="logo-img blink-animation" alt="Logo AFEMC-CI">
+        </NuxtLink>
         <!-- Icônes des réseaux sociaux -->
         <div class="social-icons d-none d-lg-flex">
-          <a href=" " target="_blank" class="social-icon">
-            <img src="images/facebook.png" class="fab fa-facebook-f" alt="facebook" style="width: 20px; height: 20px;">
+          <a :href="social.facebook || 'https://www.afemc-ci.com'" target="_blank" rel="noopener" class="social-icon">
+            <img src="/images/facebook.png" class="fab fa-facebook-f" alt="facebook" style="width: 20px; height: 20px;">
           </a>
-          <a href=" " target="_blank" class="social-icon">
-            <img src="images/instag.png" class="fab fa-instagram" alt="instagram" style="width: 20px; height: 20px;">
+          <a :href="social.instagram || 'https://www.afemc-ci.com'" target="_blank" rel="noopener" class="social-icon">
+            <img src="/images/instag.png" class="fab fa-instagram" alt="instagram" style="width: 20px; height: 20px;">
           </a>
-          <a href=" " target="_blank" class="social-icon">
-            <img src="images/linkdin.png" class="fab fa-linkedin-in" alt="linkedin" style="width: 20px; height: 20px;">
+          <a :href="social.linkedin || 'https://www.afemc-ci.com'" target="_blank" rel="noopener" class="social-icon">
+            <img src="/images/linkdin.png" class="fab fa-linkedin-in" alt="linkedin" style="width: 20px; height: 20px;">
           </a>
         </div>
         <button
@@ -108,7 +108,23 @@ export default {
   name: 'AppHeader',
   data () {
     return {
-      isMenuOpen: false
+      isMenuOpen: false,
+      social: {
+        facebook: '',
+        instagram: '',
+        linkedin: ''
+      }
+    }
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    const remote = await this.$supabase.getSection('contact_info')
+    if (remote) {
+      this.social = {
+        facebook: remote.facebook || '',
+        instagram: remote.instagram || '',
+        linkedin: remote.linkedin || ''
+      }
     }
   },
   methods: {

@@ -1,0 +1,6 @@
+static/js/
+node_modules/
+.nuxt/
+dist/
+coverage/
+tree.js

@@ -39,6 +39,21 @@ export default {
       ]
     }
   },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    try {
+      const rows = await this.$supabase.select('photo_albums', 'select=*&order=sort_order.asc,created_at.asc')
+      if (rows && rows.length > 0) {
+        this.galleryGroups = rows.map(r => ({
+          title: r.title,
+          coverImage: r.cover_image,
+          slug: r.slug
+        }))
+      }
+    } catch (e) {
+      // fallback local
+    }
+  },
   methods: {
     showPhotos (slug) {
       // Émettre un événement au composant parent avec le slug en argument

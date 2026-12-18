@@ -15,7 +15,16 @@
             Structure et Fonctionnement
           </h2>
         </div>
-        <div class="col-md-10  structure-body">
+        <div v-if="dynamicStructure" class="col-md-10 structure-body">
+          <p>{{ dynamicStructure.intro }}</p>
+          <div v-for="(organ, idx) in dynamicStructure.organs" :key="idx" class="mb-3">
+            <strong>{{ organ.title }} :</strong>
+            <p class="mb-1">
+              {{ organ.text }}
+            </p>
+          </div>
+        </div>
+        <div v-else class="col-md-10  structure-body">
           <strong>STRUCTURE</strong>
           <p>L’Association des Femmes Chercheures de Côte d’Ivoire est constituée de six (6) organes :</p>
           <ul>
@@ -97,62 +106,29 @@
 </template>
 
 <script>
+import { buildSeoHead } from '~/utils/seo'
 
 export default {
   name: 'Structure',
-  head () {
+  data () {
     return {
-      title: 'A propos',
-      meta: [
-        {
-          hid: 'description',
-          name: 'description',
-          content: 'Découvrez l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI), une communauté de femmes engagées dans la recherche scientifique et l\'enseignement supérieur.'
-        },
-        {
-          hid: 'keywords',
-          name: 'keywords',
-          content: 'AFEM-CI, Femmes Chercheures, Enseignement supérieur, Recherche scientifique, Promotion professionnelle, Renforcement de capacités, Financements, Adhésion, Côte d\'Ivoire, Association, Femmes, Chercheures, Côte d\'Ivoire, AFEMCI'
-        },
-        {
-          hid: 'og:title',
-          property: 'og:title',
-          content: 'A propos - AFEM-CI'
-        },
-        {
-          hid: 'og:description',
-          property: 'og:description',
-          content: 'Découvrez l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI), une communauté de femmes engagées dans la recherche scientifique et l\'enseignement supérieur.'
-        },
-        {
-          hid: 'og:image',
-          property: 'og:image',
-          content: '/images/afemci-logo.png'
-        },
-        {
-          hid: 'og:url',
-          property: 'og:url',
-          content: 'https://afemci.ci/a-propos'
-        },
-        {
-          hid: 'twitter:title',
-          name: 'twitter:title',
-          content: 'A propos - AFEM-CI'
-        },
-        {
-          hid: 'twitter:description',
-          name: 'twitter:description',
-          content: 'Découvrez l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI), une communauté de femmes engagées dans la recherche scientifique et l\'enseignement supérieur.'
-        },
-        {
-          hid: 'twitter:image',
-          name: 'twitter:image',
-          content: '/assets/images/afemci-logo.png'
-        }
-      ]
+      dynamicStructure: null
+    }
+  },
+  head () {
+    return buildSeoHead({
+      title: 'Structure et Fonctionnement',
+      description: 'Structure et fonctionnement des organes de l\'AFEMC-CI : Assemblée Générale, Bureau Exécutif, Comité d\'Orientation Scientifique, Secrétariats de Sections, Points Focaux et Commissariat aux Comptes.',
+      path: '/structure'
+    })
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    const remote = await this.$supabase.getSection('structure_content')
+    if (remote && remote.intro && Array.isArray(remote.organs)) {
+      this.dynamicStructure = remote
     }
   }
-
 }
 </script>
 

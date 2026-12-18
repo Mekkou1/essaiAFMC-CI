@@ -1,225 +1,122 @@
 <template>
-  <section id="about" class="py-5">
-    <div class="container">
-      <div class="row align-items-center">
-        <!-- Image Section -->
-        <div class="col-md-6 text-center order-1 order-md-2 imagesection">
-          <div class="photo-stack">
-            <img v-scroll-animation :src="aboutsectionData.images.photoMiddle" alt="Photo 2" class="photo-middle">
-            <img v-scroll-animation :src="aboutsectionData.images.photoBottom" alt="Photo 3" class="photo-bottom">
-          </div>
-        </div>
-        <!-- Text Section -->
-        <div class="col-md-6 text-center text-md-left order-2 order-md-1">
-          <h2 v-scroll-animation class="font-weight-bold">
-            QUI SOMMES NOUS ?
-          </h2>
-          <p v-scroll-animation class="lead" style="font-weight: bold;">
-            {{ aboutText }}
-          </p>
-          <div class="edit-links mt-3">
-            <a href="#" class="edit-link" @click.prevent="toggleTextForm">Modifier le texte</a> |
-            <a href="#" class="edit-link" @click.prevent="toggleImagesForm">Modifier les images</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Text Edit Form -->
-      <div v-if="showTextForm" class="edit-form mt-4">
-        <form @submit.prevent="updateText">
-          <div class="form-group">
-            <label for="aboutText">Texte</label>
-            <textarea id="aboutText" v-model="aboutText" class="form-control" rows="3" />
-          </div>
-          <button type="submit" class="btn btn-primary mt-3">
-            Enregistrer
-          </button>
-        </form>
-      </div>
-
-      <!-- Image Edit Form -->
-      <div v-if="showImagesForm" class="edit-form mt-4">
-        <form @submit.prevent="updateImages">
-          <div class="form-group">
-            <label for="middleImage">Image du milieu</label>
-            <input id="middleImage" type="file" class="form-control" @change="handleImageUpload($event, 'middle')">
-          </div>
-          <div class="form-group">
-            <label for="bottomImage">Image du bas</label>
-            <input id="bottomImage" type="file" class="form-control" @change="handleImageUpload($event, 'bottom')">
-          </div>
-          <button type="submit" class="btn btn-primary mt-3">
-            Enregistrer
-          </button>
-        </form>
-      </div>
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+      <h2 class="h5 fw-bold mb-0" style="color: #02063F;">
+        <i class="bi bi-card-text me-2" style="color: #FB0683;" />
+        Section « Qui sommes-nous ? »
+      </h2>
     </div>
-  </section>
+    <div class="card-body">
+      <div v-if="status.message" :class="['alert', 'alert-' + status.type, 'small']">
+        {{ status.message }}
+      </div>
+
+      <form @submit.prevent="save">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Texte de présentation</label>
+          <textarea v-model="form.text" class="form-control" rows="4" required />
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Image 1 (haut / milieu)</label>
+            <img :src="form.photoMiddle" alt="Aperçu image 1" class="img-thumbnail d-block mb-2 preview-img">
+            <input type="file" accept="image/*" class="form-control form-control-sm" @change="onFileSelect($event, 'middle')">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Image 2 (bas)</label>
+            <img :src="form.photoBottom" alt="Aperçu image 2" class="img-thumbnail d-block mb-2 preview-img">
+            <input type="file" accept="image/*" class="form-control form-control-sm" @change="onFileSelect($event, 'bottom')">
+          </div>
+        </div>
+
+        <button type="submit" class="btn text-white fw-semibold" style="background-color: #FB0683;" :disabled="saving">
+          {{ saving ? 'Enregistrement...' : 'Enregistrer la section' }}
+        </button>
+      </form>
+    </div>
+  </div>
 </template>
 
 <script>
 import aboutsectionData from '~/assets/data/aboutsectionData'
 
 export default {
-  name: 'AboutSection',
+  name: 'AdminAboutSection',
   data () {
     return {
-      aboutsectionData,
-      showTextForm: false,
-      showImagesForm: false,
-      aboutText: aboutsectionData.text,
-      newImageFiles: {
+      saving: false,
+      form: {
+        text: aboutsectionData.text,
+        photoMiddle: aboutsectionData.images.photoMiddle,
+        photoBottom: aboutsectionData.images.photoBottom
+      },
+      files: {
         middle: null,
         bottom: null
       },
-      oldImageNames: {
-        middle: aboutsectionData.images.photoMiddle.split('/').pop(),
-        bottom: aboutsectionData.images.photoBottom.split('/').pop()
+      status: { type: 'success', message: '' }
+    }
+  },
+  async mounted () {
+    try {
+      const remote = await this.$supabase.getSection('about_home')
+      if (remote) {
+        this.form = {
+          text: remote.text || this.form.text,
+          photoMiddle: remote.photoMiddle || this.form.photoMiddle,
+          photoBottom: remote.photoBottom || this.form.photoBottom
+        }
       }
+    } catch (e) {
+      // fallback to static data
     }
   },
   methods: {
-    toggleTextForm () {
-      this.showTextForm = !this.showTextForm
-    },
-    toggleImagesForm () {
-      this.showImagesForm = !this.showImagesForm
-    },
-    handleImageUpload (event, position) {
+    onFileSelect (event, key) {
       const file = event.target.files[0]
-      if (file) {
-        this.newImageFiles[position] = file
-      }
-    },
-    // eslint-disable-next-line require-await
-    async updateText () {
-      this.aboutsectionData.text = this.aboutText
-      alert('Texte mis à jour avec succès !')
-      this.showTextForm = false
-    },
-    async updateImages () {
-      const formData = new FormData()
-
-      if (this.newImageFiles.middle) {
-        formData.append('image', this.newImageFiles.middle)
-        formData.append('oldImageName', this.oldImageNames.middle) // Envoyer l'ancien nom de l'image
-      }
-      if (this.newImageFiles.bottom) {
-        formData.append('image', this.newImageFiles.bottom)
-        formData.append('oldImageName', this.oldImageNames.bottom) // Envoyer l'ancien nom de l'image
-      }
-
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData
-      })
-      const result = await response.json()
-
-      if (result.success) {
-        // Mettre à jour les liens des images
-        if (this.newImageFiles.middle) {
-          this.aboutsectionData.images.photoMiddle = `/images/${result.filename}`
-        }
-        if (this.newImageFiles.bottom) {
-          this.aboutsectionData.images.photoBottom = `/images/${result.filename}`
-        }
-        alert('Images mises à jour avec succès !')
+      if (!file) { return }
+      this.files[key] = file
+      if (key === 'middle') {
+        this.form.photoMiddle = URL.createObjectURL(file)
       } else {
-        alert('Erreur lors de la mise à jour des images.')
+        this.form.photoBottom = URL.createObjectURL(file)
       }
-
-      this.showImagesForm = false
+    },
+    async save () {
+      this.saving = true
+      this.status = { type: 'info', message: '' }
+      try {
+        let photoMiddle = this.form.photoMiddle
+        let photoBottom = this.form.photoBottom
+        if (this.files.middle) {
+          photoMiddle = await this.$supabase.uploadImage(this.files.middle, 'about')
+        }
+        if (this.files.bottom) {
+          photoBottom = await this.$supabase.uploadImage(this.files.bottom, 'about')
+        }
+        await this.$supabase.saveSection('about_home', {
+          text: this.form.text,
+          photoMiddle,
+          photoBottom
+        })
+        this.form.photoMiddle = photoMiddle
+        this.form.photoBottom = photoBottom
+        this.files = { middle: null, bottom: null }
+        this.status = { type: 'success', message: 'Section « Qui sommes-nous ? » mise à jour avec succès.' }
+      } catch (err) {
+        this.status = { type: 'danger', message: err.message }
+      } finally {
+        this.saving = false
+      }
     }
   }
 }
 </script>
 
-  <style scoped>
-  .imagesection {
-    margin-bottom: 20px;
-  }
-
-  .photo-stack {
-    position: relative;
-    width: 100%;
-    max-width: 250px;
-    margin: 0 auto;
-  }
-
-  .photo-stack img {
-    width: 100%;
-    display: block;
-  }
-
-  .photo-middle {
-    position: absolute;
-    top: 10px;
-    left: 60%;
-    width: 25%;
-    z-index: 2;
-  }
-
-  .photo-bottom {
-    position: relative;
-    top: 170px;
-    left: 20%;
-    width: 50%;
-    height: 100%;
-    border-radius: 20px;
-    z-index: 3;
-  }
-
-  .edit-links {
-    margin-top: 20px;
-  }
-
-  .edit-link {
-    cursor: pointer;
-  }
-
-  .btn {
-    background: none;
-    border-top: 5px solid #000000;
-    border-bottom: 5px solid #000000;
-    border-left: none;
-    border-right: none;
-    color: #000000;
-  }
-/* Positionner les formulaires devant les photos */
-.edit-form {
-  position: relative; /* Positionner par rapport à son conteneur */
-  z-index: 3; /* Assurez-vous que le z-index est supérieur aux images */
-  margin-top: 40px; /* Espace de 40px au-dessus */
+<style scoped>
+.preview-img {
+  height: 160px;
+  object-fit: cover;
 }
-  @media (max-width: 768px) {
-    .photo-stack img {
-      display: none;
-    }
-
-    .photo-middle {
-      left: 50%;
-    }
-
-    .photo-bottom {
-      top: 150px;
-      left: 0%;
-      width: 60%;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .photo-stack img {
-      display: none;
-    }
-
-    .photo-middle {
-      left: 50%;
-    }
-
-    .photo-bottom {
-      top: 140px;
-      left: 0%;
-      width: 70%;
-    }
-  }
-  </style>
+</style>

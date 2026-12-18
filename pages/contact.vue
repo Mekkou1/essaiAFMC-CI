@@ -7,65 +7,20 @@
 
 <script>
 import HeroContact from '~/components/HeroContact.vue'
+import { buildSeoHead } from '~/utils/seo'
 
 export default {
   name: 'Contact',
-  component: {
+  components: {
     HeroContact
   },
   head () {
-    return {
+    return buildSeoHead({
       title: 'Contactez-nous',
-      meta: [
-        {
-          hid: 'description',
-          name: 'description',
-          content: 'Contactez l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI) pour plus d\'informations sur nos activités et nos objectifs.'
-        },
-        {
-          hid: 'keywords',
-          name: 'keywords',
-          content: 'AFEM-CI, Femmes Chercheures, Enseignement supérieur, Recherche scientifique, Promotion professionnelle, Renforcement de capacités, Financements, Adhésion, Côte d\'Ivoire, Association, Femmes, Chercheures, Côte d\'Ivoire, AFEMCI'
-        },
-        {
-          hid: 'og:title',
-          property: 'og:title',
-          content: 'Contact - AFEM-CI'
-        },
-        {
-          hid: 'og:description',
-          property: 'og:description',
-          content: 'Contactez l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI) pour plus d\'informations sur nos activités et nos objectifs.'
-        },
-        {
-          hid: 'og:image',
-          property: 'og:image',
-          content: '/images/afemci-logo.png'
-        },
-        {
-          hid: 'og:url',
-          property: 'og:url',
-          content: 'https://afemci.ci/contact'
-        },
-        {
-          hid: 'twitter:title',
-          name: 'twitter:title',
-          content: 'Contact - AFEM-CI'
-        },
-        {
-          hid: 'twitter:description',
-          name: 'twitter:description',
-          content: 'Contactez l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI) pour plus d\'informations sur nos activités et nos objectifs.'
-        },
-        {
-          hid: 'twitter:image',
-          name: 'twitter:image',
-          content: '/images/afemci-logo.png'
-        }
-      ]
-    }
+      description: 'Contactez l\'Association des Femmes Chercheures et Enseignantes Chercheures de Côte d\'Ivoire (AFEMC-CI) pour toute information sur nos activités, projets et adhésions.',
+      path: '/contact'
+    })
   }
-
 }
 </script>
 

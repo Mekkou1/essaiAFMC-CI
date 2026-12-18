@@ -38,6 +38,21 @@ export default {
         { name: 'PROFESSEURE RITA KAKOU EPSE YAO', position: 'Présidente de 2016 à 2022', photo: '/images/rita yao.png' }
       ]
     }
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    try {
+      const rows = await this.$supabase.select('executive_members', 'category=eq.honoraire&select=*&order=sort_order.asc,created_at.asc')
+      if (rows && rows.length > 0) {
+        this.executiveMembers = rows.map(r => ({
+          name: r.name,
+          position: r.position,
+          photo: r.photo_url
+        }))
+      }
+    } catch (e) {
+      // fallback local
+    }
   }
 }
 </script>

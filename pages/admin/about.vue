@@ -1,63 +1,40 @@
 <template>
   <div>
-    <!-- Hero Section -->
-    <div>
-      <h2 class="head-title">
-        Présentation
-      </h2>
-    </div>
-
-    <PresentationVue />
-    <div class="py-5 contener">
-      <div class="row missions">
-        <div class="col-md-12 text-center" />
+    <div class="page-banner py-4 text-white text-center">
+      <div class="container">
+        <h1 class="h3 fw-bold mb-0">
+          Gestion de la Présentation &amp; des Missions
+        </h1>
       </div>
+    </div>
+    <div class="container mt-4">
+      <PresentationVue class="mb-4" />
+      <MissionVue class="mb-4" />
     </div>
   </div>
 </template>
 
 <script>
 import PresentationVue from '~/components/admin/PresentationVue.vue'
+import MissionVue from '~/components/admin/MissionVue.vue'
 
 export default {
-  name: 'About',
+  name: 'AdminAboutPage',
   components: {
-    PresentationVue
+    PresentationVue,
+    MissionVue
   },
-  layout: 'admin', // Spécifiez le layout ici
-
+  layout: 'admin',
   head () {
     return {
-      title: 'A propos',
-      meta: [
-        // (vos métadonnées ici)
-      ]
+      title: 'Admin Présentation - AFEMC-CI'
     }
   }
 }
 </script>
 
-  <style scoped>
-  .head-title {
-      background-color: #02063F;
-      font-size: 25px;
-      font-weight: bold;
-      font-style: italic;
-      width: 100%;
-      text-align: center;
-      margin: 0;
-      padding: 10px 0;
-      border-radius: 0;
-  }
-
-  .contener {
-    overflow-x: hidden; /* Évite le défilement horizontal */
-  }
-
-  /* Styles supplémentaires pour assurer une mise en page fluide */
-  @media (max-width: 768px) {
-    .head-title {
-      font-size: 20px; /* Ajuste la taille de police pour les petits écrans */
-    }
-  }
-  </style>
+<style scoped>
+.page-banner {
+  background-color: #02063F;
+}
+</style>

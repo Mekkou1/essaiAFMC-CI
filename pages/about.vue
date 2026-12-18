@@ -34,15 +34,16 @@
 </template>
 
 <script>
+import { buildSeoHead } from '~/utils/seo'
+
 export default {
   name: 'About',
   head () {
-    return {
-      title: 'A propos',
-      meta: [
-        // (vos métadonnées ici)
-      ]
-    }
+    return buildSeoHead({
+      title: 'Présentation',
+      description: 'Découvrez l\'histoire, les missions, les objectifs et les ressources de l\'Association des Femmes Chercheures et Enseignantes Chercheures de Côte d\'Ivoire (AFEMC-CI), fondée le 14 janvier 1995.',
+      path: '/about'
+    })
   }
 }
 </script>

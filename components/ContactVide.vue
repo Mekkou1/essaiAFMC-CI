@@ -11,38 +11,42 @@
             Contactez-nous par e-mail en remplissant le formulaire ci-dessous :
           </p>
 
-          <form>
+          <div v-if="status.message" :class="['alert', 'alert-' + status.type, 'small']">
+            {{ status.message }}
+          </div>
+
+          <form @submit.prevent="submitContact">
             <div class="form-group">
               <label for="nom">Nom*</label>
-              <input id="nom" type="text" class="form-control" required>
+              <input id="nom" v-model.trim="form.nom" type="text" class="form-control" required>
             </div>
             <div class="form-group">
               <label for="prenom">Prénom*</label>
-              <input id="prenom" type="text" class="form-control" required>
+              <input id="prenom" v-model.trim="form.prenom" type="text" class="form-control" required>
             </div>
             <div class="form-group">
               <label for="email">Email*</label>
-              <input id="email" type="email" class="form-control" required>
+              <input id="email" v-model.trim="form.email" type="email" class="form-control" required>
             </div>
             <div class="form-group">
-              <label for="telephone">Téléphone*</label>
-              <input id="telephone" type="tel" class="form-control">
+              <label for="telephone">Téléphone</label>
+              <input id="telephone" v-model.trim="form.telephone" type="tel" class="form-control">
             </div>
             <div class="form-group">
               <label for="objet">Objet*</label>
-              <input id="objet" type="text" class="form-control" required>
+              <input id="objet" v-model.trim="form.objet" type="text" class="form-control" required>
             </div>
             <div class="form-group">
               <label for="message">Votre message*</label>
-              <textarea id="message" class="form-control" rows="5" required />
+              <textarea id="message" v-model.trim="form.message" class="form-control" rows="5" required />
             </div>
             <div class="form-group form-check">
-              <input id="consent" type="checkbox" class="form-check-input" required>
-              <label class="form-check-label" for="consent">J’accepte que l’association AECSE collecte et utilise les données personnelles que je renseigne dans ce formulaire dans le but de m’envoyer des informations en accord avec notre politique de protection des données personnelles.</label>
+              <input id="consent" v-model="form.consent" type="checkbox" class="form-check-input" required>
+              <label class="form-check-label" for="consent">J’accepte que l’association AFEMC-CI collecte et utilise les données personnelles que je renseigne dans ce formulaire afin de répondre à ma demande, conformément à sa politique de confidentialité.</label>
             </div>
             <div class="text-right">
-              <button type="submit" class="btn btn-primary">
-                Envoyer
+              <button type="submit" class="btn btn-primary" :disabled="sending">
+                {{ sending ? 'Envoi en cours...' : 'Envoyer' }}
               </button>
             </div>
           </form>
@@ -51,10 +55,10 @@
         <!-- Photos à droite -->
         <div class="col-md-6 photo-container">
           <div class="photo-stack">
-            <img src="images/contactimg2.jpg" alt="Photo" class="photo-middle">
+            <img src="/images/contactimg2.jpg" alt="Contact AFEMC-CI" class="photo-middle">
           </div>
           <div class="thank-you-container">
-            <img src="images/merci.jpg" alt="Photo" class="photo">
+            <img src="/images/merci.jpg" alt="Merci de contacter l'AFEMC-CI" class="photo">
           </div>
         </div>
       </div>
@@ -62,76 +66,65 @@
   </div>
 </template>
 <script>
+import { buildSeoHead } from '~/utils/seo'
+
 export default {
-  name: 'IndexPage',
-  components: {
-    // Vous pouvez déclarer vos composants ici
-  },
+  name: 'ContactVide',
   data () {
     return {
-      // Vous pouvez déclarer vos données ici
+      sending: false,
+      status: { type: 'success', message: '' },
+      form: {
+        nom: '',
+        prenom: '',
+        email: '',
+        telephone: '',
+        objet: '',
+        message: '',
+        consent: false
+      }
     }
   },
   head () {
-    return {
+    return buildSeoHead({
       title: 'Contact',
-      meta: [
-        {
-          hid: 'description',
-          name: 'description',
-          content: 'Contact de l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI)'
-        },
-        {
-          hid: 'keywords',
-          name: 'keywords',
-          content: 'AFEM-CI, Association des Femmes Chercheures, Côte d\'Ivoire, Enseignement supérieur, Recherche scientifique, Promotion professionnelle, Renforcement de capacités, Financements'
-        },
-        {
-          hid: 'og:title',
-          property: 'og:title',
-          content: 'Contact - AFEM-CI'
-        },
-        {
-          hid: 'og:description',
-          property: 'og:description',
-          content: 'Contact de l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI)'
-        },
-        {
-          hid: 'og:image',
-          property: 'og:image',
-          content: '/images/afemci-logo.png'
-        },
-        {
-          hid: 'og:url',
-          property: 'og:url',
-          content: 'https://afemci.org'
-        },
-        {
-          hid: 'og:site_name',
-          property: 'og:site_name',
-          content: 'AFEM-CI'
-        },
-        {
-          hid: 'twitter:title',
-          name: 'twitter:title',
-          content: 'Contact - AFEM-CI'
-        },
-        {
-          hid: 'twitter:description',
-          name: 'twitter:description',
-          content: 'Contact de l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI)'
-        },
-        {
-          hid: 'twitter:image',
-          name: 'twitter:image',
-          content: '/images/afemci-logo.png'
-        },
-        {
-          hid: 'twitter:card',
-          name: 'twitter:card',
-          content: 'summary_large_image'
+      description: 'Contactez l\'Association des Femmes Chercheures et Enseignantes Chercheures de Côte d\'Ivoire (AFEMC-CI).',
+      path: '/contact'
+    })
+  },
+  methods: {
+    async submitContact () {
+      if (!this.$supabase || !this.$supabase.isConfigured) {
+        this.status = {
+          type: 'warning',
+          message: 'Le formulaire est temporairement indisponible. Merci de nous écrire à afemcci@gmail.com.'
         }
-      ]
+        return
+      }
+      this.sending = true
+      this.status = { type: 'info', message: '' }
+      try {
+        await this.$supabase.insert('contact_messages', {
+          nom: this.form.nom,
+          prenom: this.form.prenom,
+          email: this.form.email,
+          telephone: this.form.telephone,
+          objet: this.form.objet,
+          message: this.form.message
+        })
+        this.status = {
+          type: 'success',
+          message: 'Merci ! Votre message a bien été envoyé à l’AFEMC-CI.'
+        }
+        this.form = { nom: '', prenom: '', email: '', telephone: '', objet: '', message: '', consent: false }
+      } catch (err) {
+        this.status = {
+          type: 'danger',
+          message: 'Erreur lors de l’envoi. Merci de réessayer ou d’écrire à afemcci@gmail.com.'
+        }
+      } finally {
+        this.sending = false
+      }
     }
   }
 }

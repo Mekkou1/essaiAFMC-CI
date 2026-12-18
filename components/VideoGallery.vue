@@ -32,7 +32,23 @@ export default {
   name: 'VideoGallery',
   data () {
     return {
-      videos // Utilisation directe des données importées
+      videos: videos.slice() // Utilisation directe des données importées
+    }
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    try {
+      const rows = await this.$supabase.select('videos', 'select=*&order=sort_order.asc,created_at.asc')
+      if (rows && rows.length > 0) {
+        this.videos = rows.map(r => ({
+          id: r.id,
+          youtubeId: r.youtube_id,
+          title: r.title,
+          description: r.description
+        }))
+      }
+    } catch (e) {
+      // fallback local
     }
   }
 }

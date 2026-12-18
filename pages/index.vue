@@ -31,6 +31,7 @@
 import AboutSection from '~/components/AboutSection.vue'
 import ContactVue from '~/components/ContactVue.vue'
 import NewsVideo from '~/components/NewsVideo.vue'
+import { buildSeoHead } from '~/utils/seo'
 
 export default {
   name: 'IndexPage',
@@ -43,66 +44,11 @@ export default {
     return {}
   },
   head () {
-    return {
+    return buildSeoHead({
       title: 'Accueil',
-      meta: [
-        {
-          hid: 'description',
-          name: 'description',
-          content: 'Accueil de l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI)'
-        },
-        {
-          hid: 'keywords',
-          name: 'keywords',
-          content: 'AFEM-CI, Association des Femmes Chercheures, Côte d\'Ivoire, Enseignement supérieur, Recherche scientifique, Promotion professionnelle, Renforcement de capacités, Financements'
-        },
-        {
-          hid: 'og:title',
-          property: 'og:title',
-          content: 'Accueil - AFEM-CI'
-        },
-        {
-          hid: 'og:description',
-          property: 'og:description',
-          content: 'Accueil de l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI)'
-        },
-        {
-          hid: 'og:image',
-          property: 'og:image',
-          content: '/images/afemci-logo.png'
-        },
-        {
-          hid: 'og:url',
-          property: 'og:url',
-          content: 'https://afemci.ci'
-        },
-        {
-          hid: 'og:site_name',
-          property: 'og:site_name',
-          content: 'AFEM-CI'
-        },
-        {
-          hid: 'twitter:title',
-          name: 'twitter:title',
-          content: 'Accueil - AFEM-CI'
-        },
-        {
-          hid: 'twitter:description',
-          name: 'twitter:description',
-          content: 'Accueil de l\'Association des Femmes Chercheures de Côte d\'Ivoire (AFEM-CI)'
-        },
-        {
-          hid: 'twitter:image',
-          name: 'twitter:image',
-          content: '/images/afemci-logo.png'
-        },
-        {
-          hid: 'twitter:card',
-          name: 'twitter:card',
-          content: 'summary_large_image'
-        }
-      ]
-    }
+      description: 'Site officiel de l\'Association des Femmes Chercheures et Enseignantes Chercheures de Côte d\'Ivoire (AFEMC-CI). Promotion de la recherche scientifique, enseignement supérieur, renforcement de capacités et financements.',
+      path: '/'
+    })
   }
 }
 </script>

@@ -32,7 +32,23 @@ export default {
   name: 'AboutSection',
   data () {
     return {
-      aboutsectionData
+      aboutsectionData: {
+        text: aboutsectionData.text,
+        images: Object.assign({}, aboutsectionData.images)
+      }
+    }
+  },
+  async mounted () {
+    if (!this.$supabase || !this.$supabase.isConfigured) { return }
+    const remote = await this.$supabase.getSection('about_home')
+    if (remote) {
+      this.aboutsectionData = {
+        text: remote.text || this.aboutsectionData.text,
+        images: {
+          photoMiddle: remote.photoMiddle || this.aboutsectionData.images.photoMiddle,
+          photoBottom: remote.photoBottom || this.aboutsectionData.images.photoBottom
+        }
+      }
     }
   }
 }
