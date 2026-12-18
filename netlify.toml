@@ -6,12 +6,7 @@
   NODE_VERSION = "18"
   NODE_OPTIONS = "--openssl-legacy-provider"
 
-# SPA fallback for dynamic routes and /admin/* reloads
-[[redirects]]
-  from = "/admin"
-  to = "/admin/dashboard"
-  status = 301
-
+# SPA fallback for dynamic routes and secret admin path reloads
 [[redirects]]
   from = "/*"
   to = "/index.html"
@@ -25,9 +20,3 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-
-# Never index the admin interface
-[[headers]]
-  for = "/admin/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"

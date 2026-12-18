@@ -1,7 +1,7 @@
 ================================================================================
 CONFIGURATION DE PRODUCTION — AFEMC-CI (100 % GRATUIT)
 Site officiel : https://www.afemc-ci.com
-Administration : https://www.afemc-ci.com/admin/login
+Administration : https://www.afemc-ci.com/<ADMIN_PATH>/login
 Architecture : Frontend sur Netlify + Backend sur Supabase
 ================================================================================
 
@@ -12,12 +12,16 @@ Architecture : Frontend sur Netlify + Backend sur Supabase
 SUPABASE_URL=https://VOTRE-PROJET.supabase.co
 SUPABASE_ANON_KEY=VOTRE_CLE_ANON_PUBLIC
 SUPABASE_MEDIA_BUCKET=media
+ADMIN_PATH=choisissez-un-chemin-discret
 NODE_VERSION=18
 NODE_OPTIONS=--openssl-legacy-provider
 
 IMPORTANT :
-- Ne mettez JAMAIS la cle "service_role" dans Netlify ou dans le code frontend.
-- Utilisez uniquement la cle publique "anon public".
+- Ne mettez JAMAIS la cle "service_role" / "sb_secret_" dans Netlify ou le frontend.
+- Utilisez uniquement la cle publique "sb_publishable_..." ou "anon public".
+- ADMIN_PATH (sans slash) definit l'URL secrete de votre admin :
+  ex. ADMIN_PATH=portail-x7k9m2 -> https://www.afemc-ci.com/portail-x7k9m2/login
+  Les anciennes URLs /admin et /admin/login n'existent plus.
 
 --------------------------------------------------------------------------------
 2. PARAMETRES DE BUILD NETLIFY
@@ -25,9 +29,9 @@ IMPORTANT :
 --------------------------------------------------------------------------------
 Build command     : npm run generate
 Publish directory : dist
-Redirection       : /admin -> /admin/dashboard (301)
+Redirection       : Aucune redirection /admin (route voilee via ADMIN_PATH)
 Fallback SPA      : /* -> /index.html (200)
-SEO Admin         : X-Robots-Tag: noindex, nofollow sur /admin/*
+SEO Admin         : <meta name="robots" content="noindex, nofollow"> (non liste dans robots.txt)
 
 Apres ajout des variables d'environnement :
 Netlify -> Deploys -> Trigger deploy -> Clear cache and deploy site
@@ -111,7 +115,7 @@ Si besoin en PowerShell : $env:NODE_OPTIONS="--openssl-legacy-provider"
 --------------------------------------------------------------------------------
 - Domain canonique global : https://www.afemc-ci.com
 - Image OG / Twitter      : https://www.afemc-ci.com/images/logo-AFEM-CI2.png
-- static/robots.txt       : bloque /admin/ et pointe vers le sitemap
+- static/robots.txt       : pointe vers le sitemap (ne revele pas le chemin admin)
 - static/sitemap.xml      : liste toutes les pages publiques www.afemc-ci.com
 - utils/seo.js            : balises meta/OG/Twitter/canonical sur chaque page
 
@@ -119,11 +123,12 @@ Si besoin en PowerShell : $env:NODE_OPTIONS="--openssl-legacy-provider"
 7. CHECKLIST DE VERIFICATION APRES MISE EN LIGNE
 --------------------------------------------------------------------------------
 [ ] https://www.afemc-ci.com s'affiche en HTTPS sans erreur
-[ ] https://www.afemc-ci.com/admin/dashboard sans connexion -> redirige vers /admin/login
-[ ] Connexion sur /admin/login avec le compte admin cree dans Supabase
+[ ] https://www.afemc-ci.com/admin et /admin/login ne menent plus a l'admin
+[ ] https://www.afemc-ci.com/<ADMIN_PATH>/dashboard sans connexion -> redirige vers /<ADMIN_PATH>/login
+[ ] Connexion sur /<ADMIN_PATH>/login avec le compte admin cree dans Supabase
 [ ] Modifier un texte et une image dans l'admin -> visible immediatement sur le site
-[ ] Tester le formulaire /contact -> le message apparait dans /admin/contact
-[ ] Tester le bouton Deconnexion -> retour vers /admin/login
+[ ] Tester le formulaire /contact -> le message apparait dans /<ADMIN_PATH>/contact
+[ ] Tester le bouton Deconnexion -> retour vers /<ADMIN_PATH>/login
 [ ] Verifier https://www.afemc-ci.com/robots.txt et /sitemap.xml
 [ ] (Optionnel) Envoyer le sitemap dans Google Search Console
 

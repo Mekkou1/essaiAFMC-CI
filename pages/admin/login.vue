@@ -94,6 +94,9 @@ export default {
     }
   },
   computed: {
+    adminBase () {
+      return (this.$config && this.$config.adminBase) || '/espace-gestion-afemc'
+    },
     isConfigured () {
       return Boolean(this.$supabase && this.$supabase.isConfigured)
     },
@@ -107,15 +110,15 @@ export default {
     if (this.isConfigured) {
       const session = await this.$supabase.getSession()
       if (session) {
-        this.$router.replace('/admin/dashboard')
+        this.$router.replace(`${this.adminBase}/dashboard`)
       }
     }
   },
   methods: {
     enterLocalPreview () {
-      if (process.client && this.isLocalhost) {
+      if (this.isLocalhost) {
         window.sessionStorage.setItem('afemci_local_preview', '1')
-        this.$router.push('/admin/dashboard')
+        this.$router.push(`${this.adminBase}/dashboard`)
       }
     },
     async handleLogin () {
@@ -128,10 +131,10 @@ export default {
       try {
         await this.$supabase.signIn(this.email, this.password)
         const target = this.$route.query.redirect
-        if (target && typeof target === 'string' && target.startsWith('/admin/')) {
+        if (target && typeof target === 'string' && target.startsWith(`${this.adminBase}/`)) {
           this.$router.replace(target)
         } else {
-          this.$router.replace('/admin/dashboard')
+          this.$router.replace(`${this.adminBase}/dashboard`)
         }
       } catch (err) {
         this.errorMessage = err.message || 'Identifiants invalides. Vérifiez votre e-mail et votre mot de passe.'

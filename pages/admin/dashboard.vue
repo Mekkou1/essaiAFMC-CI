@@ -47,14 +47,15 @@ export default {
   },
   layout: 'admin',
   data () {
+    const base = (this.$config && this.$config.adminBase) || '/espace-gestion-afemc'
     return {
       quickLinks: [
-        { to: '/admin/about', label: 'Présentation', icon: 'bi bi-info-circle' },
-        { to: '/admin/organigramme', label: 'Organigramme', icon: 'bi bi-people' },
-        { to: '/admin/structure', label: 'Structure', icon: 'bi bi-diagram-3' },
-        { to: '/admin/phototheque', label: 'Photothèque', icon: 'bi bi-images' },
-        { to: '/admin/videotheque', label: 'Vidéothèque', icon: 'bi bi-play-btn' },
-        { to: '/admin/contact', label: 'Contact', icon: 'bi bi-envelope' }
+        { to: `${base}/about`, label: 'Présentation', icon: 'bi bi-info-circle' },
+        { to: `${base}/organigramme`, label: 'Organigramme', icon: 'bi bi-people' },
+        { to: `${base}/structure`, label: 'Structure', icon: 'bi bi-diagram-3' },
+        { to: `${base}/phototheque`, label: 'Photothèque', icon: 'bi bi-images' },
+        { to: `${base}/videotheque`, label: 'Vidéothèque', icon: 'bi bi-play-btn' },
+        { to: `${base}/contact`, label: 'Contact', icon: 'bi bi-envelope' }
       ]
     }
   },

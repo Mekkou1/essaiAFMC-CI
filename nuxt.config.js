@@ -1,3 +1,6 @@
+const rawAdminPath = (process.env.ADMIN_PATH || 'espace-gestion-afemc').trim().replace(/^\/+|\/+$/g, '')
+const ADMIN_BASE = `/${rawAdminPath}`
+
 export default {
   target: 'static',
 
@@ -5,7 +8,22 @@ export default {
   publicRuntimeConfig: {
     supabaseUrl: process.env.SUPABASE_URL || '',
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
-    supabaseMediaBucket: process.env.SUPABASE_MEDIA_BUCKET || 'media'
+    supabaseMediaBucket: process.env.SUPABASE_MEDIA_BUCKET || 'media',
+    adminBase: ADMIN_BASE
+  },
+
+  // Remplace automatiquement /admin/* par /<ADMIN_PATH>/* (aucune route /admin exposée)
+  router: {
+    extendRoutes (routes) {
+      routes.forEach((route) => {
+        if (route.path === '/admin' || route.path.startsWith('/admin/')) {
+          route.path = ADMIN_BASE + route.path.slice('/admin'.length)
+          if (route.name) {
+            route.name = route.name.replace(/^admin/, 'portal')
+          }
+        }
+      })
+    }
   },
 
   // Global page headers: https://go.nuxtjs.dev/config-head
@@ -87,9 +105,10 @@ export default {
   // Content module configuration
   content: {},
 
-  // Génération statique compatible Netlify (fallback SPA pour /admin/*)
+  // Génération statique compatible Netlify (fallback SPA pour les routes dynamiques)
   generate: {
-    fallback: 'index.html'
+    fallback: 'index.html',
+    exclude: [/^\/admin(\/|$)/]
   },
 
   // Build Configuration

@@ -9,7 +9,8 @@ export default {
   name: 'AdminIndexRedirect',
   layout: 'admin',
   mounted () {
-    this.$router.replace('/admin/dashboard')
+    const base = (this.$config && this.$config.adminBase) || '/espace-gestion-afemc'
+    this.$router.replace(`${base}/dashboard`)
   }
 }
 </script>

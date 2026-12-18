@@ -2,7 +2,7 @@
   <div class="sticky-top">
     <nav class="navbar navbar-expand-lg navbar-dark shadow" style="background-color: #02063F;">
       <div class="container">
-        <NuxtLink to="/admin/dashboard" class="navbar-brand d-flex align-items-center gap-2">
+        <NuxtLink :to="`${adminBase}/dashboard`" class="navbar-brand d-flex align-items-center gap-2">
           <img src="/images/logo-AFEM-CI2.png" alt="AFEMC-CI" style="height: 36px; width: auto;">
           <span class="fw-bold">Admin AFEMC-CI</span>
         </NuxtLink>
@@ -18,37 +18,37 @@
         <div id="adminNavbar" class="collapse navbar-collapse" :class="{ show: isMenuOpen }">
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
             <li class="nav-item">
-              <NuxtLink to="/admin/dashboard" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+              <NuxtLink :to="`${adminBase}/dashboard`" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
                 Accueil
               </NuxtLink>
             </li>
             <li class="nav-item">
-              <NuxtLink to="/admin/about" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+              <NuxtLink :to="`${adminBase}/about`" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
                 Présentation
               </NuxtLink>
             </li>
             <li class="nav-item">
-              <NuxtLink to="/admin/organigramme" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+              <NuxtLink :to="`${adminBase}/organigramme`" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
                 Organigramme
               </NuxtLink>
             </li>
             <li class="nav-item">
-              <NuxtLink to="/admin/structure" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+              <NuxtLink :to="`${adminBase}/structure`" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
                 Structure
               </NuxtLink>
             </li>
             <li class="nav-item">
-              <NuxtLink to="/admin/phototheque" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+              <NuxtLink :to="`${adminBase}/phototheque`" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
                 Photothèque
               </NuxtLink>
             </li>
             <li class="nav-item">
-              <NuxtLink to="/admin/videotheque" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+              <NuxtLink :to="`${adminBase}/videotheque`" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
                 Vidéothèque
               </NuxtLink>
             </li>
             <li class="nav-item">
-              <NuxtLink to="/admin/contact" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
+              <NuxtLink :to="`${adminBase}/contact`" class="nav-link" exact-active-class="active-link" @click.native="closeMenu">
                 Contact
               </NuxtLink>
             </li>
@@ -78,6 +78,11 @@ export default {
       loggingOut: false
     }
   },
+  computed: {
+    adminBase () {
+      return (this.$config && this.$config.adminBase) || '/espace-gestion-afemc'
+    }
+  },
   methods: {
     toggleMenu () {
       this.isMenuOpen = !this.isMenuOpen
@@ -94,7 +99,7 @@ export default {
         await this.$supabase.signOut()
       } finally {
         this.loggingOut = false
-        this.$router.push('/admin/login')
+        this.$router.push(`${this.adminBase}/login`)
       }
     }
   }
