@@ -61,6 +61,7 @@ h1, h2, h3 {
     border-radius: 25px; /* Arrondir les bordures */
     padding: 10px 20px; /* Ajuster le padding pour que le texte soit bien encadré */
     display: inline-block; /* Pour que le padding et le border-radius fonctionnent correctement */
+    size: 10px;
 }
 
 /* Sous-titres */
